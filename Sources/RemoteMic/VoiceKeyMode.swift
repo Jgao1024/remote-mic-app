@@ -73,6 +73,11 @@ extension VoiceKeyMode {
 /// Decides whether a software-emitted voice key release must keep the target
 /// input source active for the bounded commit window before restoring.
 enum SoftwareVoiceKeyReleaseWindowPolicy {
+    /// 豆包输入法在松开语音键后仍会对带下划线的组合文字做「智能整理」，
+    /// 1.5 s 有界窗口现场仍会出现未提交文字被切回原来源取消的情况。
+    /// 3 s 覆盖目标工具整理与提交耗时，且只在自动切换并开启恢复时生效。
+    static let settleMilliseconds = 3_000
+
     static func shouldWait(
         mode: VoiceKeyMode,
         softwareFnHoldRequested: Bool,

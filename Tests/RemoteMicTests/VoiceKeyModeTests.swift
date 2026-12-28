@@ -734,4 +734,21 @@ struct VoiceKeyModeTests {
         #expect(target.voiceKeyMode == .leftCommand)
         #expect(target.gainDB == 12)
     }
+
+    @Test func softwareVoiceKeyCommitWindowCoversDoubaoPolish() {
+        #expect(SoftwareVoiceKeyReleaseWindowPolicy.settleMilliseconds == 3_000)
+        #expect(SoftwareVoiceKeyReleaseWindowPolicy.settleMilliseconds > 1_500)
+        #expect(SoftwareVoiceKeyReleaseWindowPolicy.shouldWait(
+            mode: .function,
+            softwareFnHoldRequested: true,
+            switchedInputSource: true,
+            restoresPrevious: true
+        ))
+        #expect(!SoftwareVoiceKeyReleaseWindowPolicy.shouldWait(
+            mode: .function,
+            softwareFnHoldRequested: true,
+            switchedInputSource: true,
+            restoresPrevious: false
+        ))
+    }
 }

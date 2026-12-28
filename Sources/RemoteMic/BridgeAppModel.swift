@@ -9866,9 +9866,11 @@ final class BridgeAppModel: NSObject, ObservableObject, XiaomiBluetoothBridgeDel
     ///
     /// Build 614 field logs restored the previous source 338–382 ms after a
     /// software Fn release while the target still showed marked text; typing
-    /// then cleared that uncommitted text. Prior target measurements took up to
-    /// about 0.9 s from release to commit, so keep a 1.5 s safety margin.
-    private static let softwareVoiceKeyReleaseSettleMilliseconds = 1_500
+    /// then cleared that uncommitted text. Build 623/565 field reports showed
+    /// the 1.5 s window still cutting off Doubao's post-release "智能整理"
+    /// marked text, so the bounded window is 3 s.
+    private static let softwareVoiceKeyReleaseSettleMilliseconds =
+        SoftwareVoiceKeyReleaseWindowPolicy.settleMilliseconds
 
     private struct SoftwareVoiceKeyRelease {
         let generation: UInt64

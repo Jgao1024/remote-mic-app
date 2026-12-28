@@ -5,6 +5,7 @@
 - [重连或服务重建后原生键中和未重写，导致 OK 自定义动作双发](./2026-12-25-ok-native-mapping-skipped-after-rebuild.md)
 - [默认输出设备重连后虚拟音频复用旧引擎并播放到蓝牙耳机](./2026-12-24-virtual-audio-follows-default-output.md)
 - [Sparkle 更新后 Siri Remote helper 仍为旧版本](./2026-12-23-sparkle-update-keeps-old-siri-helper.md)
+- [1.5 秒提交窗口仍会取消豆包输入法的未提交下划线文字](./2026-12-28-voice-commit-window-too-short.md)
 - [macOS CI 等待 GitHub 托管运行器后被取消](./2026-12-22-mac-ci-hosted-runner.md)
 - [蓝牙重连时 HID 设备调度崩溃与会话释放竞争](./2026-12-22-hid-device-runloop-release-crash.md)
 - [升级或重启后 Fn 点按变为按住](./2026-12-26-fn-tap-persistence.md)
@@ -292,6 +293,7 @@
 
 | 时间 | Bug | 状态 |
 | --- | --- | --- |
+| 2026-12-28 | [1.5 秒提交窗口仍会取消豆包输入法的未提交下划线文字](./2026-12-28-voice-commit-window-too-short.md) | 候选修复：有界提交窗口提高到 3 s；待真实遥控器与豆包输入法「智能整理」文字上屏现场复测 |
 | 2026-12-23 | [Sparkle 更新后 Siri Remote helper 仍为旧版本](./2026-12-23-sparkle-update-keeps-old-siri-helper.md) | 候选修复：私有平台恢复用户授权 helper 安装与一次性运行版本修复，公开宿主在更新首次启动静默复核后排队一次恢复；私有平台新版本 pin、真实 Sparkle、管理员授权和实体语音待验收 |
 | 2026-12-22 | [macOS CI 等待 GitHub 托管运行器后被取消](./2026-12-22-mac-ci-hosted-runner.md) | 仅在托管运行器未接单时重跑公开作业，待线上事件验证 |
 | 2026-12-22 | [蓝牙重连时 HID 设备调度崩溃与会话释放竞争](./2026-12-22-hid-device-runloop-release-crash.md) | 候选修复。HID 会话在报告线程管理设备接入与释放，待 macOS 26、27 实机验收 |

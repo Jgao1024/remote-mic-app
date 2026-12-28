@@ -130,15 +130,15 @@
    - 预期：首次从「选择输入法」选定第一个目标时不显示切换提示。
 5. 选择一个有效目标，再用真实遥控器按住语音键说话并松开。
    - 预期：软件语音触发前先切换到目标；目标确认选中后才发送语音键；结束后音频尾部排空才恢复原输入法。
-   - 预期：恢复不是松键立即发生；第一段和最后一段文字都不丢失；Fn、左 Command、右 Command、左 Option、右 Option 实际切换且开启恢复时都会等待 1.5 s 有界提交窗口再恢复，日志出现对应 `mode` 的 `voice_key_release`；关闭恢复选项时不等待该窗口。
+   - 预期：恢复不是松键立即发生；第一段和最后一段文字都不丢失；Fn、左 Command、右 Command、左 Option、右 Option 实际切换且开启恢复时都会等待 3 s 有界提交窗口再恢复，日志出现对应 `mode` 的 `voice_key_release`；关闭恢复选项时不等待该窗口。
 6. 单独按 Mac 自带键盘 Fn 或物理 Fn（不开始语音会话），再松开。
    - 预期：当前输入法不切换，日志只记录 `VOICE INPUT function_key edge=down/up`，不出现 `source_prepare` 或 `source_restore`。
 7. 把目标设为豆包输入法，当前输入法设为其他输入法，关闭豆包输入法的全局快捷键；选中「语音输入工具」、语音键为 Fn，连续 10 次按住遥控器语音键并松开。
-   - 预期：每次发生输入源切换时先切到豆包输入法并确认选中，经过 `source_ready_settle` 有界就绪窗口后再发送软件 Fn 按下；松键排空后发送 Fn 释放，等待 1.5 s 有界提交窗口后再恢复原输入法；每次都能唤起豆包语音，文字正常提交，不留下带下划线的未完成组合状态，并且原输入法稳定恢复，不被后续会话继续卡在豆包。
+   - 预期：每次发生输入源切换时先切到豆包输入法并确认选中，经过 `source_ready_settle` 有界就绪窗口后再发送软件 Fn 按下；松键排空后发送 Fn 释放，等待 3 s 有界提交窗口后再恢复原输入法；每次都能唤起豆包语音，文字正常提交，不留下带下划线的未完成组合状态，并且原输入法稳定恢复，不被后续会话继续卡在豆包。
    - 日志顺序：`VOICE INPUT source_prepare phase=requested`（含 `target_present/target_enabled/target_select_capable/target_keyboard` 与 `error_domain/error_code`）→ `source_prepare phase=completed result=selected` →（实际切换时）`source_ready_settle mode=automatic` → `source_ready trigger=software_fn_hold source_switched=true` → `VOICE KEY fn_submit mode=fn edge=down ... event_type=... event_flags=...` → 松键后 `fn_hold phase=released` 与 `fn_submit edge=up` → `voice_key_release phase=scheduled mode=fn` → `voice_key_release phase=settled mode=fn` → `source_restore`；不得在 `source_prepare` 前出现 `fn_submit edge=down`，`fn_observe synthetic=true` 不得触发 `VOICE INPUT function_key edge=down/up`，也不得在 `voice_key_release phase=settled` 前恢复输入源。
    - 同时记录 `ATVV AUDIO diagnostic ... software_down_to_first_pcm_ms`、`source_prepare elapsed_ms` 和 `source_ready_settle settle_ms`，确认软件 Fn 与首 PCM 延迟满足首字延迟要求。
-8. 在第一次会话松键后的 1.5 s 提交窗口内再次按下遥控器语音键，说一句短话并在窗口结束前松开；连续重复 3 次。
-   - 预期：第二会话及后续会话复用仍在目标来源的管理会话，不重新切换来源；每次松键都必须等待完整 1.5 s 提交窗口再恢复原输入法；日志中每次释放都出现 `voice_key_release phase=scheduled ... settle_ms=1500`，不得因 `source_switched=false` 在释放后立即 `source_restore`。
+8. 在第一次会话松键后的 3 s 提交窗口内再次按下遥控器语音键，说一句短话并在窗口结束前松开；连续重复 3 次。
+   - 预期：第二会话及后续会话复用仍在目标来源的管理会话，不重新切换来源；每次松键都必须等待完整 3 s 提交窗口再恢复原输入法；日志中每次释放都出现 `voice_key_release phase=scheduled ... settle_ms=3000`，不得因 `source_switched=false` 在释放后立即 `source_restore`。
 9. 关闭恢复选项后重复一次。
    - 预期：结束后保持目标输入法。
 10. 在会话开始前改选另一个输入法，再开始语音。
@@ -300,4 +300,5 @@
 - 2026-12-19 界面反馈二：目标列表移除「当前」标签，仅保留选中勾选；第三列标题由「照着做」改为「检查并修改」，步骤正文改为与第二列说明一致的次级文字颜色；收起与展开切换提示的顶部图标、标题说明与操作按钮垂直居中。定向回归测试 132 项/3 suites、完整公开测试 1946 项/135 suites、公开构建与 7 张生产离屏截图通过，截图索引见 [`Screenshots/voice-input-card-polish-20261219/manifest.json`](../Screenshots/voice-input-card-polish-20261219/manifest.json)；真实系统输入源名称和第三方快捷键配置仍待现场验收。
 - 2026-12-20 切换提示文案修正：切换提示改为条件式检查文案，不再假定前一个工具或输入法一定使用同一快捷键，也无需无条件取消设置；仅当对方的语音快捷键与当前语音触发键相同时才要求改为其他按键或取消，快捷键不同则明确说明无需修改；正文和步骤中的按键名随当前语音触发键更新。定向回归测试 43 项/2 suites、完整公开测试 1957 项/136 suites、公开构建与 8 张生产离屏截图通过，截图索引见 [`Screenshots/voice-input-switch-hint-copy-20261220/manifest.json`](../Screenshots/voice-input-switch-hint-copy-20261220/manifest.json)；真实系统输入源名称和第三方快捷键配置仍待现场验收。
 - 2026-12-26 自动切换首次默认统一：`AppSettings` 与 `BridgeAppModel` 新增共享首次默认入口，App 启动、语音输入设置页和 Onboarding 语音工具页共用；未保存自动切换开关或目标时默认开启，目标默认当前可选系统输入法；旧输入法选择继续优先，显式关闭、已保存目标和导入配置保持不变。定向回归测试 300 项 / 4 suites、完整公开测试 2020 项 / 138 suites、公开 release 构建、项目自检 50 项和静态检查通过；设置页 10 张、Onboarding 10 组（索引 11 张）生产离屏截图逐张检查，索引见 [`Screenshots/2026-12-26-voice-input-auto-switch-default/manifest.json`](../Screenshots/2026-12-26-voice-input-auto-switch-default/manifest.json)；真实系统输入源切换、音频与第三方文字上屏仍待现场验收。
+- 2026-12-28 现场反馈修复：1.5 s 提交窗口仍会在豆包输入法「智能整理」带下划线组合文字期间切回原来源，导致文字消失；提交窗口上限调整为 3 s，仅影响自动切换并开启恢复原来源的软件语音键会话，不增加语音键按下启动延迟，不改变音频排空顺序。见 [Bug 记录](../Bugs/2026-12-28-voice-commit-window-too-short.md)。
 - 真实遥控器、翻译与询问触发、按住文字上屏和权限拒绝恢复：待现场验收。
